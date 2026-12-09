@@ -1,0 +1,63 @@
+name: 手動部署 GitHub Pages
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed:
+        description: 已由網站本人確認公開文案、素材與版本庫內容
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-deployment
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: ${{ inputs.reviewed && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    uses: ./.github/workflows/check.yml
+    with:
+      full: true
+  package:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: 發佈已檢查的建置產物
+        id: pages
+        uses: actions/deploy-pages@v4
+  verify:
+    needs: deploy
+    uses: ./.github/workflows/check.yml
+    with:
+      site_url: ${{ needs.deploy.outputs.url }}
+      published: true

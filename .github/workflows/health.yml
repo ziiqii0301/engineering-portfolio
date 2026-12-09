@@ -1,0 +1,56 @@
+name: 定期健康檢查
+on:
+  schedule:
+    - cron: '23 0 * * *' # 每天 08:23 Asia/Taipei
+    - cron: '41 0 * * 1' # 每週一 08:41 Asia/Taipei
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 執行全部桌面、平板與手機測試
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-health
+  cancel-in-progress: false
+
+jobs:
+  local:
+    name: 本機建置
+    uses: ./.github/workflows/check.yml
+    with:
+      full: ${{ inputs.full || github.event.schedule == '41 0 * * 1' }}
+  live:
+    name: 正式站
+    if: ${{ vars.PORTFOLIO_URL != '' }}
+    uses: ./.github/workflows/check.yml
+    with:
+      site_url: ${{ vars.PORTFOLIO_URL }}
+      published: true
+  notify:
+    name: 異常與恢復通知
+    if: ${{ always() && !cancelled() }}
+    needs: [local, live]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: 比對最近一次例行診斷結果
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRIVATE_HEALTH_WEBHOOK: ${{ secrets.PRIVATE_HEALTH_WEBHOOK }}
+          LOCAL_RESULT: ${{ needs.local.result }}
+          LIVE_RESULT: ${{ needs.live.result }}
+          SITE_URL: ${{ vars.PORTFOLIO_URL }}
+        run: node scripts/notify.mjs

@@ -1,0 +1,76 @@
+name: 網站測試
+on:
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      full:
+        type: boolean
+        default: false
+      site_url:
+        type: string
+        default: ''
+      published:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 檢查
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TZ: Asia/Taipei
+      BROWSER_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: 隱私、索引與站內連結檢查
+        id: privacy
+        run: npm run check
+      - name: 本機或部署後的瀏覽器測試
+        env:
+          SITE_URL: ${{ inputs.site_url }}
+          FULL_TEST: ${{ inputs.full }}
+          PUBLISHED: ${{ inputs.published }}
+        run: |
+          if [[ "$PUBLISHED" == true && -z "$SITE_URL" ]]; then
+            echo '缺少正式站 HTTPS 網址。'
+            exit 1
+          fi
+          if [[ "$FULL_TEST" == true ]]; then
+            npx playwright test
+          else
+            npm run test:smoke
+          fi
+      - name: 保留失敗報告
+        if: ${{ failure() && steps.privacy.outcome == 'success' && inputs.site_url == '' && !inputs.published }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: 失敗摘要
+        if: failure()
+        run: |
+          {
+            echo '## 網站檢查失敗'
+            date '+台灣時間 %Y-%m-%d %H:%M %Z'
+            echo '範圍：檢查四頁。請查看失敗步驟及對應路徑。'
+            echo '處理：先檢查隱私閘門、依賴安裝及失敗測試，修正後重新驗證。'
+            echo "紀錄：$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } >> "$GITHUB_STEP_SUMMARY"
+        shell: bash

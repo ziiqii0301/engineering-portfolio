@@ -1,0 +1,114 @@
+[
+  {
+    "slug": "robotic-arm",
+    "visual": "arm",
+    "title": "五軸機械手臂控制系統",
+    "status": "原型控制系統完成",
+    "year": "2026",
+    "tags": ["機電整合", "Python", "ESP32"],
+    "summary": "整合遊戲手柄、上位機與微控制器，完成可操作的五軸機械手臂原型。",
+    "cover": {
+      "file": "assets/projects/robotic-arm-cover.webp",
+      "alt": "工作臺上的機械手臂，左側為夾爪，右側可見驅動板與線束",
+      "width": 960,
+      "height": 400
+    },
+    "sections": [
+      ["開發動機", "以既有 3D 模型為機構基礎，探索如何整合輸入、通訊與多軸驅動，讓操作者可透過手柄控制機械手臂。"],
+      ["個人角色", "負責需求規劃、硬體選型、電路配置、3D 列印與組裝、ESP32 韌體、Python 上位機、控制通訊、測試除錯，以及操作手冊與技術文件。"],
+      ["開發方法", "以 UART 進行通訊，使用 74HC4052 切換通訊，並整合 SERVO42C（J1–J3）、MG996R 與 PCA9685。生成式 AI 協助理解文件、生成程式及分析錯誤；我負責需求判斷、實體組裝、測試、修正及驗證。"],
+      ["實測成果", "已實測手柄操控及控制系統，於 2026 年 11 月底完成可操作版本及文件交接。"],
+      ["原型限制", "目前以手柄操作為驗證範圍。後續可建立可重複的操作測試，量測各軸反應與重複定位表現。"]
+    ],
+    "diagram": {
+      "title": "系統架構",
+      "caption": "控制訊號方向示意，呈現輸入、運算、控制與驅動的分工。",
+      "steps": [["輸入", "遊戲手柄"], ["上位機", "Jetson Orin Nano", "Python"], ["控制核心", "ESP32"], ["多軸驅動", "SERVO42C・MG996R", "PCA9685"]]
+    },
+    "source": "機構採用公開取得的既有 3D 模型。模型來源及授權有待確認。",
+    "media": [
+      {
+        "kind": "image",
+        "caption": "機械手臂原型全貌",
+        "file": "assets/projects/robotic-arm-overview.webp",
+        "alt": "原型正側面，可見底座、手臂、夾爪與工作臺上的控制電路",
+        "width": 1280,
+        "height": 960
+      },
+      {
+        "kind": "image",
+        "caption": "夾爪與末端關節",
+        "file": "assets/projects/robotic-arm-gripper.webp",
+        "alt": "黑色夾爪和粉紅色關節外殼的近照，右側為與底座相連的手臂",
+        "width": 1280,
+        "height": 908
+      },
+      {
+        "kind": "image",
+        "caption": "關節驅動板與線束",
+        "file": "assets/projects/robotic-arm-drives.webp",
+        "alt": "機械手臂的關節、驅動板及通往控制電路的彩色線束",
+        "width": 1280,
+        "height": 838
+      },
+      {
+        "kind": "video",
+        "caption": "五軸機械手臂操作示範",
+        "description": "用遊戲手柄控制夾爪，示範物件的夾取與移動。",
+        "youtubeUrl": "https://youtu.be/G-QnTcKXnLQ"
+      }
+    ]
+  },
+  {
+    "slug": "solar-demo",
+    "visual": "solar",
+    "title": "太陽能光電轉換教學展示模組",
+    "status": "已完成／獨立設計及製作",
+    "year": "2026",
+    "tags": ["光電轉換", "教學設備", "3D 列印"],
+    "summary": "把光能、電能與動能的轉換做成可觀察的實體設備，用於土木工程教學展示。",
+    "cover": {
+      "file": "assets/projects/solar-demo-cover.webp",
+      "alt": "太陽能教學模組正面，可見亮起的數位顯示器和 LED",
+      "width": 960,
+      "height": 400
+    },
+    "sections": [
+      ["開發動機", "配合義守大學土木工程學系教學需求，將能量轉換過程做成可在課堂觀察的實體設備。"],
+      ["個人角色", "獨立負責需求分析、元件配置、電路整合、支架 3D 建模及列印、組裝與功能測試。"],
+      ["元件與製作", "整合太陽能板、太陽能控制器、可調降壓模組、LED 燈泡、風扇馬達與自行建模列印的支架。"],
+      ["成果", "2026 年完成製作與功能測試。展示時可觀察光電轉換及風扇轉動，並以 LED 燈泡輔助說明電能的應用。"]
+    ],
+    "diagram": {
+      "title": "能量轉換",
+      "caption": "教學概念示意，呈現能量轉換的順序。",
+      "steps": [["光能", "光照太陽能板"], ["電能", "光電轉換"], ["動能", "風扇馬達轉動"]]
+    },
+    "media": [
+      {
+        "kind": "image",
+        "caption": "控制模組正面",
+        "file": "assets/projects/solar-demo-front.webp",
+        "alt": "組裝完成的控制模組，前方有數位顯示器、開關和旋鈕",
+        "width": 1280,
+        "height": 960
+      },
+      {
+        "kind": "image",
+        "caption": "控制器與麵包板配置",
+        "file": "assets/projects/solar-demo-controls.webp",
+        "alt": "由上往下拍攝的電池盒、太陽能控制器與有 LED 亮起的麵包板",
+        "width": 1280,
+        "height": 960
+      },
+      {
+        "kind": "image",
+        "caption": "太陽能板與底部支架",
+        "file": "assets/projects/solar-demo-panel.webp",
+        "alt": "以橘色背板固定的太陽能板，底部可見粉紅色支架",
+        "width": 608,
+        "height": 784
+      }
+    ]
+  }
+]
