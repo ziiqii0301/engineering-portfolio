@@ -27,7 +27,7 @@ function layout(site, title, description, base, page, body, gallery = false) {
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="${e(description)}">
   <title>${e(title)}｜${e(site.name)}${page === 'home' ? '' : '・工程作品集'}</title>
-  <link rel="stylesheet" href="${home}assets/style.css">
+  <link rel="stylesheet" href="${home}assets/style.css?v=20261219">
   <link rel="icon" href="${home}assets/mark.svg" type="image/svg+xml">
   ${gallery ? '<script src="../../assets/gallery.mjs" type="module"></script>' : ''}
 </head>
