@@ -27,7 +27,7 @@ function layout(site, title, description, base, page, body, gallery = false) {
   <meta name="robots" content="noindex,nofollow">
   <meta name="description" content="${e(description)}">
   <title>${e(title)}｜${e(site.name)}${page === 'home' ? '' : '・工程作品集'}</title>
-  <link rel="stylesheet" href="${home}assets/style.css?v=20261219">
+  <link rel="stylesheet" href="${home}assets/style.css?v=20261219-2">
   <link rel="icon" href="${home}assets/mark.svg" type="image/svg+xml">
   ${gallery ? '<script src="../../assets/gallery.mjs" type="module"></script>' : ''}
 </head>
@@ -96,11 +96,6 @@ function home(site, projects) {
       <a class="button primary" href="#experience">瀏覽工程經歷 ${arrow}</a>
       <a class="button secondary" href="#projects">查看作品 ${arrow}</a>
     </div>
-  </div>
-  <div class="hero-art grid-art" aria-hidden="true">
-    <div class="drawing-label"><span></span> STRUCTURAL STUDY</div>
-    ${artwork('bridge')}
-    <div class="drawing-footer"><span>桁架結構示意</span><span>TRUSS ELEVATION</span></div>
   </div>
 </section>
 <ul class="values">${site.values.map(([title, body], index) => `
