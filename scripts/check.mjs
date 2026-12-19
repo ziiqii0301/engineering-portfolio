@@ -5,7 +5,7 @@ import { mediaFiles, youtubeWatchUrl } from '../src/media.mjs';
 
 const routes = ['index.html', 'projects/robotic-arm/index.html', 'projects/solar-demo/index.html', 'about-site/index.html'];
 const origin = 'https://example.invalid/portfolio/';
-const gallery = /^assets\/projects\/[a-z0-9][a-z0-9-]*\.(jpe?g|png|webp|mp4|webm|vtt)$/;
+const gallery = /^assets\/(?:projects\/[a-z0-9][a-z0-9-]*\.(?:jpe?g|png|webp|mp4|webm|vtt)|profile\/[a-z0-9][a-z0-9-]*\.(?:jpe?g|png|webp))$/;
 const sourceFile = /^(?:AGENTS\.md|README\.md|\.gitignore|package(?:-lock)?\.json|playwright\.config\.mjs|src\/mark\.svg|(?:docs|src|scripts|tests|content|\.github\/workflows)\/[a-z0-9_.-]+\.(?:md|mjs|css|json|yml))$/;
 const disallowedText = [
   ['疑似信箱', /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i],
@@ -16,7 +16,8 @@ const disallowedText = [
 const failures = new Set();
 const flag = (message) => failures.add(message);
 const projectData = JSON.parse(await readFile('content/projects.json', 'utf8'));
-const media = mediaFiles(projectData);
+const siteData = JSON.parse(await readFile('content/site.json', 'utf8'));
+const media = mediaFiles(siteData, projectData);
 const youtubeLinks = new Map(projectData.map((project) => [
   'projects/' + project.slug + '/index.html',
   youtubeWatchUrl(project.media.find((item) => item.kind === 'video')?.youtubeUrl)
@@ -30,7 +31,7 @@ function scanText(buffer, location) {
 }
 
 function scanMedia(buffer, file) {
-  const location = '作品素材';
+  const location = '網站素材';
   const suffix = extname(file);
   if (suffix === '.vtt') return scanText(buffer, location);
   const signature = buffer.subarray(0, 12).toString('hex');
@@ -63,7 +64,7 @@ function scanMedia(buffer, file) {
 const repoFiles = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0').filter(Boolean);
 for (const file of new Set(repoFiles)) {
   if (gallery.test(file)) {
-    if (!media.has(file)) flag('有未引用的作品素材。');
+    if (!media.has(file)) flag('有未引用的網站素材。');
     scanMedia(await readFile(file), file);
   } else if (sourceFile.test(file) && file !== 'scripts/check.mjs') {
     const buffer = await readFile(file).catch((error) => {

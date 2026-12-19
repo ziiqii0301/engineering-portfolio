@@ -106,7 +106,7 @@ function home(site, projects) {
 <ul class="values">${site.values.map(([title, body], index) => `
   <li><span class="value-icon">${icon(['layers', 'network', 'people'][index])}</span><div><strong>${e(title)}</strong><p>${e(body)}</p></div></li>`).join('')}
 </ul>
-${section('profile', 'PROFILE', '個人簡介', `<div class="profile-copy"><p>${e(site.intro)}</p>${chips(site.traits)}</div>`)}
+${section('profile', 'PROFILE', '個人簡介', `<div class="profile-copy"><p>${e(site.intro)}</p>${chips(site.traits)}</div>${profileTimeline(site.profileTimeline)}`)}
 ${section('experience', 'EXPERIENCE', '工程與研究經歷', `<ol class="experience">${experience}</ol>`)}
 ${section('projects', 'SELECTED PROJECTS', '精選作品', `<div class="project-grid">${projects.map(projectCard).join('')}</div>`)}
 ${section('growth', 'PROFESSIONAL DEVELOPMENT', site.growth.title, `<div class="growth-panel">
@@ -129,6 +129,23 @@ function imageMarkup(item, base) {
     throw new Error('已上傳的圖片需要替代文字與有效尺寸。');
   }
   return `<img src="${base}${e(item.file)}" alt="${e(item.alt)}" loading="lazy" decoding="async" width="${item.width}" height="${item.height}">`;
+}
+
+function profileTimeline(timeline) {
+  return `<figure class="profile-timeline">
+    <div class="timeline-heading">
+      <h3>畢業後的工作與學習歷程</h3>
+      <span>${e(timeline.caption)}</span>
+    </div>
+    <a class="timeline-image" href="./${e(timeline.file)}" target="_blank" rel="noopener noreferrer">
+      ${imageMarkup(timeline, './')}
+      <span class="zoom-icon">${icon('zoom')} 放大時程圖<span class="timeline-new-tab">（新分頁）</span></span>
+    </a>
+    <figcaption>
+      <ol class="timeline-stages">${timeline.stages.map(([period, title, body]) =>
+        `<li><span class="period">${e(period)}</span><strong>${e(title)}</strong><p>${e(body)}</p></li>`).join('')}</ol>
+    </figcaption>
+  </figure>`;
 }
 
 function photoItem(item, base) {

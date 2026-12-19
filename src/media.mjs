@@ -1,4 +1,5 @@
 const mediaPath = /^assets\/projects\/[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp|mp4|webm|vtt)$/;
+const profileImagePath = /^assets\/profile\/[a-z0-9][a-z0-9-]*\.(jpg|jpeg|png|webp)$/;
 
 export function youtubeWatchUrl(value) {
   if (!value) return null;
@@ -14,8 +15,13 @@ export function youtubeWatchUrl(value) {
   return 'https://www.youtube.com/watch?v=' + id;
 }
 
-export function mediaFiles(projects) {
+export function mediaFiles(site, projects) {
   const files = new Set();
+  const timeline = site.profileTimeline;
+  if (timeline) {
+    if (!profileImagePath.test(timeline.file)) throw new Error('個人簡介圖片檔名或路徑無效。');
+    files.add(timeline.file);
+  }
   for (const project of projects) {
     const items = [project.cover, ...project.media].filter(Boolean);
     for (const item of items) {
